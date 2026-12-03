@@ -140,5 +140,7 @@
   "綠色為入境，橙色為離境。缺少資料的日期會留空。": "Green shows arrivals and orange shows departures. Gaps indicate unavailable figures.",
   "出入境統計": "Crossing statistics",
   "今日示範出入境旅客": "Today's demo arrivals and departures",
-  "最近 30 筆官方日報": "Latest 30 official daily reports"
+  "最近 30 筆官方日報": "Latest 30 official daily reports",
+  "時段已不存在": "The selected slot no longer exists.",
+  "時段不開放預約或已過截止時間": "The slot is unavailable for booking or its deadline has passed."
 }
