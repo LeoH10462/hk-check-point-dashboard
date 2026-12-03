@@ -142,5 +142,6 @@ node tests/smoke.mjs
 
 - [技术报告](docs/report.md)
 - [代码检查与 DSC5003 课件对应说明](docs/code-review.zh-CN.md)
+- [逐模块代码剖析与边界问题](docs/code-walkthrough.zh-CN.md)
 - [演示录制流程](docs/demo-script.md)
 - [技术报告 PDF](docs/BorderFlow-report.pdf)

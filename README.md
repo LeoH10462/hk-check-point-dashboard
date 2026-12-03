@@ -142,5 +142,6 @@ The smoke test needs Node.js 22+ and a demo database with available quotas. If y
 
 - [Technical report](docs/report.md)
 - [Code review and DSC5003 course mapping (Chinese)](docs/code-review.zh-CN.md)
+- [Module-by-module code walkthrough and edge-case findings (Chinese)](docs/code-walkthrough.zh-CN.md)
 - [Demo recording outline](docs/demo-script.md)
 - [Technical report PDF](docs/BorderFlow-report.pdf)
