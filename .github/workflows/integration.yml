@@ -60,6 +60,16 @@ jobs:
         run: docker compose exec -T app php artisan traffic:reconcile LWS 2025-09-01
       - name: Run full HTTP smoke and 200 booking requests
         run: node tests/smoke.mjs
+      - name: Check import edge cases and seed timezone
+        if: success() || failure()
+        run: docker compose exec -T -e BORDERFLOW_DISPOSABLE_TEST=1 app php tests/deep-regression.php checks
+      - name: Check missing statistics and booking rollback
+        if: success() || failure()
+        run: node tests/deep-regression.mjs
+      - name: Check PowerShell upgrade on existing data
+        if: success() || failure()
+        shell: pwsh
+        run: ./scripts/upgrade-utf8.ps1
       - name: Container diagnostics
         if: always()
         run: |
