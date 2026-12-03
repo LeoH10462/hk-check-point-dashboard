@@ -23,11 +23,15 @@ Artisan::command('traffic:import {file} {source}', function () {
             if (!$row || $row[0] === null || trim($row[0]) === '') {
                 continue;
             }
+            if (count($row) < 7 + $offset) {
+                throw new RuntimeException('Invalid traffic row at line '.($file->key()+1));
+            }
             $date = DateTimeImmutable::createFromFormat($offset ? '!j/n/Y' : '!d-m-Y', trim($row[0]));
             $name = trim($row[1 + $offset]);
             $direction = trim($row[2 + $offset]);
             $numbers = array_map(fn($value) => str_replace(',', '', trim($value)), array_slice($row, 3 + $offset, 4));
-            if (!$date || ($errors = DateTimeImmutable::getLastErrors()) || !in_array($direction,['Arrival','Departure'],true)
+            if (!$date || ($errors = DateTimeImmutable::getLastErrors()) || $name === '' || mb_strlen($name, 'UTF-8') > 100
+                || !in_array($direction,['Arrival','Departure'],true)
                 || count($numbers) !== 4 || count(array_filter($numbers,'ctype_digit')) !== 4
                 || array_sum(array_slice($numbers,0,3)) !== (int) $numbers[3]) {
                 throw new RuntimeException('Invalid traffic row at line '.($file->key()+1));
@@ -37,9 +41,18 @@ Artisan::command('traffic:import {file} {source}', function () {
                 continue;
             }
             if (!isset($aliases[$name])) {
-                $code = 'X'.substr(hash('sha256', $name),0,11);
-                DB::table('checkpoint')->insertOrIgnore(['code'=>$code,'name'=>$name]);
-                DB::table('checkpoint_alias')->insertOrIgnore(['alias'=>$name,'checkpoint_code'=>$code]);
+                // Apply the same case/accent collation as the database's unique keys.
+                $code = DB::table('checkpoint_alias')->where('alias',$name)->value('checkpoint_code');
+                if ($code === null) {
+                    $code = DB::table('checkpoint')->where('name',$name)->value('code')
+                        ?? 'X'.substr(hash('sha256', $name),0,11);
+                    DB::table('checkpoint')->insertOrIgnore(['code'=>$code,'name'=>$name]);
+                    DB::table('checkpoint_alias')->insertOrIgnore(['alias'=>$name,'checkpoint_code'=>$code]);
+                    $code = DB::table('checkpoint_alias')->where('alias',$name)->value('checkpoint_code');
+                }
+                if ($code === null) {
+                    throw new RuntimeException('Could not resolve checkpoint at line '.($file->key()+1));
+                }
                 $aliases[$name] = $code;
             }
             $record = ['checkpoint_code'=>$aliases[$name],'day'=>$day,'direction'=>$direction,

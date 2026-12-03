@@ -134,7 +134,7 @@ Route::middleware(\App\OperatorOnly::class)->prefix('/api/ops')->group(function 
         $day = DB::table('daily_traffic')->max('day');
         return ['day'=>$day, 'rows'=>DB::table('daily_traffic as t')->join('checkpoint as c','c.code','=','t.checkpoint_code')
             ->where('t.day',$day)->where('c.code','<>','LSC')->groupBy('c.code','c.name','c.chinese')
-            ->selectRaw("c.code, c.name, c.chinese, SUM(IF(t.direction='Arrival',t.total,0)) AS arrivals, SUM(IF(t.direction='Departure',t.total,0)) AS departures")
+            ->selectRaw("c.code, c.name, c.chinese, SUM(IF(t.direction='Arrival',t.total,NULL)) AS arrivals, SUM(IF(t.direction='Departure',t.total,NULL)) AS departures")
             ->orderByDesc('arrivals')->get()];
     });
     Route::post('/simulations', function (Request $request) {
