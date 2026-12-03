@@ -122,6 +122,8 @@ The website opens in English. Its **CN** switch displays Hong Kong Traditional C
 
 ## Verify the project
 
+The `Docker integration` GitHub Actions workflow builds the supplied containers, imports official CSVs, checks reconciliation and execution plans, and runs the 200-request booking smoke test on a disposable database. See the repository's Actions tab for the result and logs of each run.
+
 Run the deterministic booking-rule and queue-model checks without a database:
 
 ```sh

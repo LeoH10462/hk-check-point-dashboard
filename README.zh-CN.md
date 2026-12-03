@@ -122,6 +122,8 @@ docker compose ps
 
 ## 验证项目
 
+GitHub Actions 的 `Docker integration` 工作流会构建项目容器、导入官方 CSV、检查合成对账和实际执行计划，并在一次性数据库上运行 200 请求预约测试。每次实际运行的结果和日志可在仓库 Actions 页查看。
+
 先运行不依赖数据库的预约规则与排队模型检查：
 
 ```sh
