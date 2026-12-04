@@ -209,6 +209,27 @@ async function runs() {
     const rows = await api('ops/simulations');
     el('runs').replaceChildren(...rows.map(row => action('#' + row.id + ' ' + row.checkpoint_code,() => showSimulation(JSON.parse(row.results)))));
 }
+function bookingStatusLabel(status) {
+    const labels = {booked:'已預約',cancelled:'已取消',used:'已核銷',no_show:'未到場'};
+    return t(labels[status] ?? status);
+}
+function bookingActionAllowed(status, row, now) {
+    const start = Date.parse(row.day + 'T' + row.opens + '+08:00');
+    const end = start + 60 * 60 * 1000;
+    if (status === 'cancelled') {
+        const deadline = Date.parse(row.day + 'T12:00:00+08:00') - 24 * 60 * 60 * 1000;
+        return now < deadline;
+    }
+    if (status === 'used') return now >= start && now <= end;
+    return status === 'no_show' && now > end;
+}
+let bookingStatusButtons = [];
+function refreshBookingActions() {
+    const now = Date.now();
+    for (const {button, status, row} of bookingStatusButtons) {
+        button.disabled = !bookingActionAllowed(status, row, now);
+    }
+}
 async function bookings() {
     const [slots, rows] = await Promise.all([api('ops/slots'),api('ops/bookings')]);
     const selector = el('book').elements.slot;
@@ -219,22 +240,26 @@ async function bookings() {
         return option;
     }));
     if (Array.from(selector.options).some(option => option.value === current && !option.disabled)) selector.value = current;
+    bookingStatusButtons = [];
     table('bookings',[t('車輛'),t('日期'),t('狀態'),t('操作')],rows.map(row => {
         const tools = node('div');
         tools.append(action(t('稽核'),async () => {
             const entries = await api('ops/bookings/' + row.id + '/audit');
-            table('audit',[t('狀態'),t('時間')],entries.map(entry => [entry.status,entry.changed_at]));
+            table('audit',[t('狀態'),t('時間')],entries.map(entry => [bookingStatusLabel(entry.status),entry.changed_at]));
         }));
         if (row.status === 'booked') {
             for (const [status,label] of [['cancelled',t('取消')],['used',t('已使用')],['no_show',t('未到')]]) {
-                tools.append(action(label,async () => {
+                const button = action(label,async () => {
                     await api('ops/bookings/' + row.id + '/status',{status});
                     await bookings();
-                }));
+                });
+                bookingStatusButtons.push({button, status, row});
+                tools.append(button);
             }
         }
-        return [row.vehicle,row.day + ' ' + row.opens.slice(0,5),row.status,tools];
+        return [row.vehicle,row.day + ' ' + row.opens.slice(0,5),bookingStatusLabel(row.status),tools];
     }));
+    refreshBookingActions();
 }
 bind('login',async data => { await api('login',data); location.reload(); });
 el('logout')?.addEventListener('click',act(async () => { await api('logout',{}); location.reload(); }));
@@ -248,6 +273,7 @@ if (operator && !detailCode) {
     bind('simulate',async data => { showSimulation(await api('ops/simulations',data)); await runs(); });
     bind('book',async data => { await api('ops/bookings',data); await bookings(); });
     [travellers,runs,bookings].forEach(task => act(task)());
+    setInterval(refreshBookingActions, 1000);
     act(async () => {
         const result = await api('ops/statistics');
         table('statistics',[result.day || t('口岸'),t('入境人次'),t('離境人次')],result.rows.map(row => [checkpointLink(row),number(row.arrivals),number(row.departures)]));

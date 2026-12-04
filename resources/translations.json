@@ -105,6 +105,10 @@
   "取消": "Cancel",
   "已使用": "Mark used",
   "未到": "Mark no-show",
+  "已預約": "Booked",
+  "已取消": "Cancelled",
+  "已核銷": "Used",
+  "未到場": "No-show",
   "入境人次": "Arrivals",
   "離境人次": "Departures",
   "旅客": "Traveller",
@@ -131,7 +135,7 @@
   "示範旅客 03": "Demo traveller 03",
   "測試案例：資料需人工覆核": "Demo case: manual review required",
   "測試案例：曾有虛構違規記錄": "Demo case: fictional violation on record",
-  "即時出入境流量": "Live arrivals and departures",
+  "模擬出入境流量": "Simulated arrivals and departures",
   "模擬分鐘流量 · 香港時間": "Simulated passenger flow per minute · Hong Kong time",
   "返回營運控制台": "Back to operations dashboard",
   "今日官方流量": "Official traffic today",
@@ -140,5 +144,7 @@
   "綠色為入境，橙色為離境。缺少資料的日期會留空。": "Green shows arrivals and orange shows departures. Gaps indicate unavailable figures.",
   "出入境統計": "Crossing statistics",
   "今日示範出入境旅客": "Today's demo arrivals and departures",
-  "最近 30 筆官方日報": "Latest 30 official daily reports"
+  "最近 30 筆官方日報": "Latest 30 official daily reports",
+  "時段已不存在": "The selected slot no longer exists.",
+  "時段不開放預約或已過截止時間": "The slot is unavailable for booking or its deadline has passed."
 }

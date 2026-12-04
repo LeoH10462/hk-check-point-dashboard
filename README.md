@@ -122,6 +122,16 @@ The website opens in English. Its **CN** switch displays Hong Kong Traditional C
 
 ## Verify the project
 
+The `Docker integration` GitHub Actions workflow builds the supplied containers, imports official CSVs, checks reconciliation and execution plans, and runs the 200-request booking smoke test on a disposable database. See the repository's Actions tab for the result and logs of each run.
+
+Run the deterministic booking-rule and queue-model checks without a database:
+
+```sh
+php tests/unit.php
+```
+
+These checks cover the Hong Kong noon deadline, Tuesday/Wednesday policy and passenger conservation. They do not replace the MySQL integration test below. The slot list and booking API both enforce the policy effective on the travel date, including slots created before a policy change.
+
 ```powershell
 docker compose exec app php artisan traffic:reconcile LWS 2025-09-01
 $env:OPERATOR_PASSWORD = Read-Host 'Enter the operator password from .env'
@@ -131,5 +141,7 @@ node tests/smoke.mjs
 The smoke test needs Node.js 22+ and a demo database with available quotas. If you changed the operator account, set the matching `OPERATOR_USERNAME` in PowerShell. The test submits 200 requests across two slots on one day, expects eight successful bookings and cancels the test bookings afterward. Audit records are retained.
 
 - [Technical report](docs/report.md)
+- [Code review and DSC5003 course mapping (Chinese)](docs/code-review.zh-CN.md)
+- [Module-by-module code walkthrough and edge-case findings (Chinese)](docs/code-walkthrough.zh-CN.md)
 - [Demo recording outline](docs/demo-script.md)
 - [Technical report PDF](docs/BorderFlow-report.pdf)

@@ -1,5 +1,6 @@
 <?php
 use App\QueueModel;
+use App\BookingRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -133,7 +134,7 @@ Route::middleware(\App\OperatorOnly::class)->prefix('/api/ops')->group(function 
         $day = DB::table('daily_traffic')->max('day');
         return ['day'=>$day, 'rows'=>DB::table('daily_traffic as t')->join('checkpoint as c','c.code','=','t.checkpoint_code')
             ->where('t.day',$day)->where('c.code','<>','LSC')->groupBy('c.code','c.name','c.chinese')
-            ->selectRaw("c.code, c.name, c.chinese, SUM(IF(t.direction='Arrival',t.total,0)) AS arrivals, SUM(IF(t.direction='Departure',t.total,0)) AS departures")
+            ->selectRaw("c.code, c.name, c.chinese, SUM(IF(t.direction='Arrival',t.total,NULL)) AS arrivals, SUM(IF(t.direction='Departure',t.total,NULL)) AS departures")
             ->orderByDesc('arrivals')->get()];
     });
     Route::post('/simulations', function (Request $request) {
@@ -149,7 +150,7 @@ Route::middleware(\App\OperatorOnly::class)->prefix('/api/ops')->group(function 
     });
     Route::get('/simulations', fn() => DB::table('simulation')->where('checkpoint_code','<>','LSC')->orderByDesc('id')->limit(15)->get());
     Route::get('/slots', function () {
-        // Idempotent fixture setup for the next twelve dates.
+        // Idempotent fixture setup; existing slots must satisfy the same rules as new bookings.
         return DB::transaction(function () {
             for ($offset=2; $offset<=12; $offset++) {
                 $day = now()->addDays($offset)->toDateString();
@@ -162,9 +163,15 @@ Route::middleware(\App\OperatorOnly::class)->prefix('/api/ops')->group(function 
                     DB::table('quota_slot')->insertOrIgnore(['day'=>$day,'opens'=>$opens,'capacity'=>5]);
                 }
             }
+            $policies = DB::table('booking_policy')->orderByDesc('effective_on')->get();
+            $now = now();
             return DB::table('quota_slot as s')->join('quota_day as d','d.day','=','s.day')
                 ->where('s.day','>',now()->toDateString())->orderBy('s.day')->orderBy('s.opens')
-                ->selectRaw('s.*, LEAST(s.capacity-s.reserved,d.capacity-d.reserved) AS remaining')->get();
+                ->selectRaw('s.*, LEAST(s.capacity-s.reserved,d.capacity-d.reserved) AS remaining')->get()
+                ->filter(function ($slot) use ($policies, $now) {
+                    $policy = $policies->first(fn($policy) => $policy->effective_on <= $slot->day);
+                    return BookingRules::canBook($slot->day, (bool) ($policy?->tue_wed_free ?? false), $now);
+                })->values();
         }, 3);
     });
     Route::get('/bookings', fn() => DB::table('booking as b')->join('quota_slot as s','b.slot_id','=','s.id')
@@ -174,7 +181,9 @@ Route::middleware(\App\OperatorOnly::class)->prefix('/api/ops')->group(function 
         try {
             $id = DB::transaction(function () use ($data) {
                 $slot = DB::table('quota_slot')->where('id',$data['slot'])->first();
-                abort_unless(now()->lt(\Illuminate\Support\Carbon::parse($slot->day.' 12:00')->subDay()),409,'已過預約截止時間');
+                abort_unless($slot, 409, '時段已不存在');
+                $policy = DB::table('booking_policy')->where('effective_on','<=',$slot->day)->orderByDesc('effective_on')->first();
+                abort_unless(BookingRules::canBook($slot->day, (bool) ($policy?->tue_wed_free ?? false), now()),409,'時段不開放預約或已過截止時間');
                 abort_unless(DB::table('quota_day')->where('day',$slot->day)->whereColumn('reserved','<','capacity')->increment('reserved'),409,'日配額已滿');
                 abort_unless(DB::table('quota_slot')->where('id',$slot->id)->whereColumn('reserved','<','capacity')->increment('reserved'),409,'時段已滿');
                 return DB::table('booking')->insertGetId(['slot_id'=>$slot->id,'vehicle'=>$data['vehicle']]);

@@ -122,6 +122,16 @@ docker compose ps
 
 ## 验证项目
 
+GitHub Actions 的 `Docker integration` 工作流会构建项目容器、导入官方 CSV、检查合成对账和实际执行计划，并在一次性数据库上运行 200 请求预约测试。每次实际运行的结果和日志可在仓库 Actions 页查看。
+
+先运行不依赖数据库的预约规则与排队模型检查：
+
+```sh
+php tests/unit.php
+```
+
+覆盖香港时间中午截止、周二/周三策略和队列人数守恒。时段列表和预约接口均检查出行日生效的策略，旧时段也受规则约束。这些检查不能替代下面的 MySQL 集成测试。
+
 ```powershell
 docker compose exec app php artisan traffic:reconcile LWS 2025-09-01
 $env:OPERATOR_PASSWORD = Read-Host '输入 .env 中的运营密码'
@@ -131,5 +141,7 @@ node tests/smoke.mjs
 测试需要 Node.js 22+ 和有可用配额的演示数据库。如果修改过运营账号，请在 PowerShell 中设置对应的 `OPERATOR_USERNAME`。测试向同一天的两个时段发起 200 个预约请求，预期成功 8 个，随后取消测试预约并保留审计记录。
 
 - [技术报告](docs/report.md)
+- [代码检查与 DSC5003 课件对应说明](docs/code-review.zh-CN.md)
+- [逐模块代码剖析与边界问题](docs/code-walkthrough.zh-CN.md)
 - [演示录制流程](docs/demo-script.md)
 - [技术报告 PDF](docs/BorderFlow-report.pdf)

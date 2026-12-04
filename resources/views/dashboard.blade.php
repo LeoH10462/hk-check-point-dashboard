@@ -44,7 +44,7 @@
 <label>{{ $t('旅客類型') }} <select name="audience"><option value="R">{{ $t('香港居民') }}</option><option value="V">{{ $t('訪港旅客') }}</option></select></label></form></div><div id="points" class="cards"></div><p id="comparison" aria-live="polite"></p></section>
 <section class="panel"><h2 id="history-title">{{ $t('歷史客流') }}</h2><p>{{ $t('點選口岸查看最近 28 筆官方每日客流。') }}</p><div id="history" aria-live="polite"></div></section>
 @if($operator)
-<section class="panel"><h2>{{ $t('即時出入境流量') }}</h2>
+<section class="panel"><h2>{{ $t('模擬出入境流量') }}</h2>
 <p>{{ $t('模擬分鐘流量 · 香港時間') }}</p>
 <label class="live-selector">{{ $t('口岸') }} <select id="live-checkpoint"></select></label>
 <div id="live-flow" aria-live="polite"></div></section>
