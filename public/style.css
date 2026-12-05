@@ -2,3 +2,4 @@
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f7f8;padding:1rem;border-radius:.5rem}
 
 .language{white-space:nowrap}.language [aria-current=true]{color:#78e2cc;font-weight:800}.detail-link{color:#086762;text-decoration:underline;text-underline-offset:.2em}.live-selector{max-width:24rem}header nav{flex-wrap:wrap;justify-content:flex-end}
+header nav{align-items:center;gap:.5rem}header nav>a{padding:.45rem .75rem;border-radius:.55rem;border:1px solid transparent}header nav>a:hover{background:#ffffff1a}header nav>a[aria-current=page]{background:#a3f0df;color:#0d2538;border-color:#a3f0df;font-weight:800;box-shadow:0 2px 8px #0003}header nav .language{margin-left:.5rem}
