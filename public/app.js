@@ -187,14 +187,30 @@ function chart(series, colors, options) {
 
         let segment = [];
         const flush = () => {
-            if (segment.length < 2) { segment = []; return; }
-            const baseline = pointY(axisBottom);
-            const area = document.createElementNS(ns,'path');
-            area.setAttribute('d',`M${segment[0][0]},${baseline} `
-                + segment.map(point => `L${point[0]},${point[1]}`).join(' ')
-                + ` L${segment[segment.length - 1][0]},${baseline} Z`);
-            area.setAttribute('fill',`url(#${id})`);
-            svg.append(area);
+            if (!segment.length) { return; }
+            if (segment.length === 1) {
+                // A lone reported value between two missing days has no line to
+                // draw, so it needs its own marker or the number disappears.
+                const dot = document.createElementNS(ns,'circle');
+                dot.setAttribute('cx',segment[0][0]);
+                dot.setAttribute('cy',segment[0][1]);
+                dot.setAttribute('r','3.4');
+                dot.setAttribute('fill',color);
+                dot.setAttribute('stroke','#ffffff');
+                dot.setAttribute('stroke-width','1.4');
+                svg.append(dot);
+                segment = [];
+                return;
+            }
+            if (segment.length > 2) {
+                const baseline = pointY(axisBottom);
+                const area = document.createElementNS(ns,'path');
+                area.setAttribute('d',`M${segment[0][0]},${baseline} `
+                    + segment.map(point => `L${point[0]},${point[1]}`).join(' ')
+                    + ` L${segment[segment.length - 1][0]},${baseline} Z`);
+                area.setAttribute('fill',`url(#${id})`);
+                svg.append(area);
+            }
             const line = document.createElementNS(ns,'polyline');
             line.setAttribute('points',segment.map(point => point.join(',')).join(' '));
             line.setAttribute('fill','none');
